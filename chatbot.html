@@ -12,15 +12,55 @@
     <script src="https://unpkg.com/supersimpledev/babel.js"></script>
     <script type="text/babel">
 
-      const div = (
-        <div>
-           <button>Click Me</button>
-           <p>This is a paragraph {2 + 2}</p>
-        </div>
+    function ChatInput(){ //This is a React functional component that returns a fragment containing an input field and a button.
+        return (
+          <>
+            <input placeholder = "Send a message to chatbot" size = "30"></input>
+            <button>Send</button>
+          </>
         );
+      }
+
+    function ChatMessage({message , sender}){ //This is a React functional component that takes in a prop called message and returns a div containing the message and an image.
+        //const message = props.message;
+        //const sender = props.sender;
+        //const {message , sender} = props; //This is called destructuring assignment. It allows us to extract multiple properties from an object and assign them to variables.
+
+        /*
+        if(sender === 'robot'){
+            return (
+                <div>
+                  <img src= "robot.avif" width = "50" /> 
+                  {message}
+                </div>
+            );
+        }
+        */
+
+        return (
+            <div>
+              {sender === 'robot' && <img src = "robot.avif" width = "50" />}  
+              {message}
+              {sender === 'user' && <img src = "user.avif" width = "50" />}
+            </div>
+        );
+      }
+
+
+      function ChatBot() {
+        return(
+           <>
+           <ChatInput /> 
+           <ChatMessage message = "Hello chatbot" sender = "user"/>
+           <ChatMessage message = "Hello! How can i help you?" sender = "robot" />
+           <ChatMessage message = "Can u get me today's date?" sender = "user" />
+           <ChatMessage message = "Today is December 21" sender = "robot" />
+           </>
+      );
+    }
 
       const container = document.querySelector('.js-container');
-      ReactDOM.createRoot(container).render(div);
+      ReactDOM.createRoot(container).render(<ChatBot />);
 
     </script>
   </body>
