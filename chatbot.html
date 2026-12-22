@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
   <head>
@@ -9,14 +10,53 @@
     <script src="https://unpkg.com/supersimpledev/react.js"></script>
     <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
 
+    <script src="https://unpkg.com/supersimpledev/chatbot.js"></script>
+
     <script src="https://unpkg.com/supersimpledev/babel.js"></script>
     <script type="text/babel">
 
-    function ChatInput(){ //This is a React functional component that returns a fragment containing an input field and a button.
-        return (
+    function ChatInput({chatMessages , setChatMessages}){ //This is a React functional component that returns a fragment containing an input field and a button.
+        
+      const [inputText , setInputText] = React.useState(''); //useState uses initial value since our placeholder has nothing intially that's why just an empty string
+
+      function saveInputText(event){
+        setInputText(event.target.value);
+      }
+
+      function sendMessage(){
+
+        const newChatMessages = [...chatMessages , {
+          message : inputText,
+          sender : 'user',
+          id : crypto.randomUUID()
+        }];
+
+        setChatMessages(newChatMessages);
+
+        const response = Chatbot.getResponse(inputText);
+        setChatMessages([
+          ...newChatMessages , {
+            message : response,
+            sender : 'robot',
+            id : crypto.randomUUID()
+          }]);
+        
+
+        setInputText(''); //This is used to clear the input field after the message is sent.  
+      }
+      
+      return (
           <>
-            <input placeholder = "Send a message to chatbot" size = "30"></input>
-            <button>Send</button>
+            <input 
+              placeholder = "Send a message to chatbot" 
+              size = "30"
+              onChange = {saveInputText}
+              value = {inputText}
+            ></input>
+
+            <button
+              onClick = {sendMessage}
+            >Send</button>
           </>
         );
       }
@@ -46,21 +86,65 @@
         );
       }
 
+      function ChatMessages({chatMessages}){ //This is a React functional component that takes in a prop called chatMessages and returns a fragment containing a list of ChatMessage components.
 
-      function ChatBot() {
+        return (
+        <>
+        {chatMessages.map((chatMessage) => {
+           return (
+             <ChatMessage 
+                message = {chatMessage.message}
+                sender = {chatMessage.sender}
+                key = {chatMessage.id}
+             />
+            )
+          })}
+        </>
+        );
+      }
+
+
+      function App() {
+
+        const [chatMessages , setChatMessages] = React.useState([{
+
+          message : 'Hello chatbot',
+          sender : 'user' ,
+          id : 'id1'
+          } , {
+          message : 'Hello! How can i help you?',
+          sender : 'robot',
+          id : 'id2'
+          } , {
+          message : "Can u get me today's date?",
+          sender : 'user',
+          id : 'id3'
+          } , {
+          message : "Today is December 21",
+          sender : 'robot',
+          id : 'id4'
+          }]);
+
+          //const chatMessages = array[0];
+          //const setChatMessages = array[1];
+
         return(
            <>
-           <ChatInput /> 
-           <ChatMessage message = "Hello chatbot" sender = "user"/>
-           <ChatMessage message = "Hello! How can i help you?" sender = "robot" />
-           <ChatMessage message = "Can u get me today's date?" sender = "user" />
-           <ChatMessage message = "Today is December 21" sender = "robot" />
+           <ChatInput 
+             chatMessages = {chatMessages}
+             setChatMessages = {setChatMessages}
+           /> 
+
+           <ChatMessages 
+             chatMessages = {chatMessages}
+           />
            </>
       );
-    }
+
+      }
 
       const container = document.querySelector('.js-container');
-      ReactDOM.createRoot(container).render(<ChatBot />);
+      ReactDOM.createRoot(container).render(<App />);
 
     </script>
   </body>
